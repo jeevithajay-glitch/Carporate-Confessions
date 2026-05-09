@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Local Corporate Confessions</title>
+  <meta name="description" content="A safe, anonymous space for corporate employees to share what they truly feel. No name. No judgment. Just truth."/>
+  <meta property="og:title" content="Local Corporate Confessions"/>
+  <meta property="og:description" content="Anonymous confessions from real corporate employees. You are not alone."/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Lora:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --red: #cc2200;
+      --red-dim: rgba(204,34,0,0.15);
+      --red-border: rgba(204,34,0,0.3);
+      --bg: #080808;
+      --bg2: #0f0f0f;
+      --bg3: #141414;
+      --text: #e8e8e8;
+      --muted: #888;
+      --faint: #333;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Lora', serif;
+      overflow-x: hidden;
+      cursor: default;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.5;
+    }
+
+    /* ===== NAV ===== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 48px;
+      background: rgba(8,8,8,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 22px;
+      letter-spacing: 3px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .nav-logo span { color: var(--red); }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--red) !important;
+      border: 1px solid var(--red-border);
+      padding: 8px 16px;
+      border-radius: 3px;
+      transition: background 0.2s !important;
+    }
+
+    .nav-cta:hover { background: var(--red-dim) !important; color: #ff4422 !important; }
+
+    /* ===== HERO ===== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 120px 48px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 10% 30%, rgba(180,20,0,0.18) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 70%, rgba(100,10,0,0.1) 0%, transparent 50%);
+      z-index: 0;
+    }
+
+    /* Ruled notebook lines */
+    .hero-lines {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        180deg,
+        transparent,
+        transparent 47px,
+        rgba(255,255,255,0.018) 47px,
+        rgba(255,255,255,0.018) 48px
+      );
+      z-index: 0;
+    }
+
+    .hero-margin {
+      position: absolute;
+      left: 220px;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(180deg, transparent, rgba(180,30,0,0.2) 20%, rgba(180,30,0,0.2) 80%, transparent);
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 800px;
+    }
+
+    .hero-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s ease forwards;
+    }
+
+    .live-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%,100% { box-shadow: 0 0 0 0 rgba(204,34,0,0.6); }
+      50% { box-shadow: 0 0 0 7px rgba(204,34,0,0); }
+    }
+
+    .eyebrow-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 3.5px;
+      color: var(--red);
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(72px, 11vw, 140px);
+      line-height: 0.85;
+      letter-spacing: 2px;
+      color: var(--text);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.35s ease forwards;
+    }
+
+    .hero-title .red { color: var(--red); }
+    .hero-title .italic-serif {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 0.55em;
+      color: var(--muted);
+      display: block;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .hero-sub {
+      font-size: 17px;
+      line-height: 1.8;
+      color: var(--muted);
+      max-width: 520px;
+      margin-bottom: 44px;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.5s ease forwards;
+    }
+
+    .hero-sub strong { color: var(--text); }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.65s ease forwards;
+    }
+
+    .btn-primary {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--red);
+      border: none;
+      padding: 15px 32px;
+      border-radius: 3px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .btn-primary:hover { background: #e02800; transform: translateY(-1px); }
+
+    .btn-ghost {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--faint);
+      padding: 15px 32px;
+      border-radius: 3px;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+
+    .btn-ghost:hover { border-color: var(--muted); color: var(--text); }
+
+    /* Scroll indicator */
+    .scroll-hint {
+      position: absolute;
+      bottom: 32px;
+      left: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      animation: fadeUp 0.8s 1s ease forwards;
+    }
+
+    .scroll-line {
+      width: 40px;
+      height: 1px;
+      background: var(--faint);
+    }
+
+    .scroll-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: var(--faint);
+      text-transform: uppercase;
+    }
+
+    /* ===== WHY SECTION ===== */
+    .section {
+      padding: 100px 48px;
+      position: relative;
+    }
+
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 4px;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(42px, 6vw, 72px);
+      letter-spacing: 2px;
+      color: var(--text);
+      margin-bottom: 20px;
+      line-height: 0.9;
+    }
+
+    .section-sub {
+      font-size: 16px;
+      line-height: 1.85;
+      color: var(--muted);
+      max-width: 560px;
+      margin-bottom: 60px;
+    }
+
+    /* WHY CARDS */
+    .why-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1px;
+      background: var(--faint);
+      border: 1px solid var(--faint);
+    }
+
+    .why-card {
+      background: var(--bg2);
+      padding: 36px 32px;
+      transition: background 0.2s;
+    }
+
+    .why-card:hover { background: var(--bg3); }
+
+    .why-num {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 48px;
+      color: rgba(204,34,0,0.15);
+      line-height: 1;
+      margin-bottom: 12px;
+    }
+
+    .why-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      color: var(--text);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .why-text {
+      font-size: 14px;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+
+    /* ===== HOW IT WORKS ===== */
+    .how-section {
+      padding: 100px 48px;
+      background: var(--bg2);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .how-section::before {
+      content: 'HOW';
+      position: absolute;
+      right: -20px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 280px;
+      color: rgba(255,255,255,0.015);
+      letter-spacing: 10px;
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      max-width: 680px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 32px;
+      align-items: flex-start;
+      padding: 36px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .step-item:last-child { border-bottom: none; }
+
+    .step-number {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 52px;
+      color: var(--red);
+      opacity: 0.4;
+      line-height: 1;
+      flex-shrink: 0;
+      width: 52px;
+    }
+
+    .step-body {}
+
+    .step-heading {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--text);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .step-desc {
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+
+    .step-desc a {
+      color: var(--red);
+      text-decoration: none;
+      border-bottom: 1px solid var(--red-border);
+    }
+
+    /* ===== CONFESS FORM ===== */
+    .form-section {
+      padding: 100px 48px;
+      position: relative;
+    }
+
+    .form-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 80% 50%, rgba(180,20,0,0.08) 0%, transparent 60%);
+    }
+
+    .form-wrap {
+      max-width: 680px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .anon-notice {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--red-dim);
+      border: 1px solid var(--red-border);
+      border-radius: 3px;
+      padding: 8px 16px;
+      margin-bottom: 36px;
+    }
+
+    .anon-notice span {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--red);
+      text-transform: uppercase;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 3px;
+      color: var(--muted);
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .form-input, .form-textarea, .form-select {
+      width: 100%;
+      background: var(--bg2);
+      border: 1px solid var(--faint);
+      color: var(--text);
+      font-family: 'Lora', serif;
+      font-size: 15px;
+      padding: 14px 18px;
+      border-radius: 3px;
+      outline: none;
+      transition: border-color 0.2s;
+      appearance: none;
+    }
+
+    .form-input:focus, .form-textarea:focus, .form-select:focus {
+      border-color: rgba(204,34,0,0.5);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 160px;
+      line-height: 1.7;
+    }
+
+    .form-select option { background: #111; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .char-count {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      color: var(--faint);
+      text-align: right;
+      margin-top: 6px;
+      letter-spacing: 1px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #fff;
+      background: var(--red);
+      border: none;
+      padding: 18px;
+      border-radius: 3px;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .submit-btn:hover { background: #e02800; transform: translateY(-1px); }
+    .submit-btn:disabled { background: #333; color: #666; cursor: not-allowed; transform: none; }
+
+    .success-msg {
+      display: none;
+      background: rgba(0,180,80,0.08);
+      border: 1px solid rgba(0,180,80,0.2);
+      border-radius: 3px;
+      padding: 20px 24px;
+      margin-top: 16px;
+    }
+
+    .success-msg.show { display: block; }
+
+    .success-msg p {
+      font-size: 14px;
+      color: #5dbb80;
+      line-height: 1.7;
+    }
+
+    /* ===== CONFESSIONS FEED ===== */
+    .feed-section {
+      padding: 100px 48px;
+      background: var(--bg2);
+    }
+
+    .feed-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1px;
+      background: var(--faint);
+      border: 1px solid var(--faint);
+      margin-top: 48px;
+    }
+
+    .confession-card {
+      background: var(--bg);
+      padding: 32px;
+      position: relative;
+      transition: background 0.2s;
+    }
+
+    .confession-card:hover { background: #0d0d0d; }
+
+    .conf-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 8px;
+      letter-spacing: 2.5px;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      opacity: 0.7;
+    }
+
+    .conf-text {
+      font-size: 15px;
+      line-height: 1.85;
+      color: #c8c8c8;
+      font-style: italic;
+      margin-bottom: 20px;
+    }
+
+    .conf-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .conf-city {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--faint);
+      text-transform: uppercase;
+    }
+
+    .conf-redact {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .redact-pill {
+      height: 6px;
+      background: var(--faint);
+      border-radius: 2px;
+    }
+
+    .redact-pill:nth-child(1) { width: 28px; }
+    .redact-pill:nth-child(2) { width: 16px; background: rgba(204,34,0,0.2); }
+    .redact-pill:nth-child(3) { width: 22px; }
+
+    /* ===== FOOTER ===== */
+    footer {
+      padding: 60px 48px;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: gap;
+      gap: 20px;
+    }
+
+    .footer-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 20px;
+      letter-spacing: 3px;
+      color: var(--text);
+    }
+
+    .footer-logo span { color: var(--red); }
+
+    .footer-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 2px;
+      color: var(--faint);
+      text-transform: uppercase;
+    }
+
+    .footer-ig a {
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--red);
+      text-decoration: none;
+      border-bottom: 1px solid var(--red-border);
+      padding-bottom: 2px;
+    }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      nav { padding: 16px 20px; }
+      .nav-links { display: none; }
+      .hero { padding: 100px 20px 60px; }
+      .hero-margin { display: none; }
+      .section, .how-section, .form-section, .feed-section { padding: 70px 20px; }
+      .form-row { grid-template-columns: 1fr; }
+      footer { padding: 40px 20px; flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a href="#" class="nav-logo">LOCAL <span>CORP</span> CONFESSIONS</a>
+    <ul class="nav-links">
+      <li><a href="#why">Why</a></li>
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="#confessions">Confessions</a></li>
+      <li><a href="#confess" class="nav-cta">Confess Now</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-lines"></div>
+    <div class="hero-margin"></div>
+
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <div class="live-dot"></div>
+        <span class="eyebrow-text">Anonymous · Safe · Real</span>
+      </div>
+
+      <h1 class="hero-title">
+        <span class="italic-serif">you are not</span>
+        ALONE<br>
+        IN <span class="red">THIS.</span>
+      </h1>
+
+      <p class="hero-sub">
+        Every day, <strong>thousands of corporate employees</strong> carry feelings they can't say out loud — to their boss, their family, or even themselves.<br><br>
+        This is the place to say it. <strong>Anonymously. Freely. Finally.</strong>
+      </p>
+
+      <div class="hero-actions">
+        <a href="#confess" class="btn-primary">Share Your Confession</a>
+        <a href="#confessions" class="btn-ghost">Read Others' Stories</a>
+      </div>
+    </div>
+
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+      <span class="scroll-text">Scroll to read</span>
+    </div>
+  </section>
+
+  <!-- WHY SECTION -->
+  <section class="section" id="why">
+    <div class="section-label">Why this exists</div>
+    <h2 class="section-title">Because silence<br>costs too much.</h2>
+    <p class="section-sub">Nobody taught us how to process corporate stress, loneliness, or quiet despair. So we carry it. This page exists to change that.</p>
+
+    <div class="why-grid">
+      <div class="why-card">
+        <div class="why-num">01</div>
+        <div class="why-title">You're not broken</div>
+        <p class="why-text">Feeling lost, underpaid, unheard, or exhausted doesn't make you weak. It makes you human. And you're far from the only one.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-num">02</div>
+        <div class="why-title">Words heal</div>
+        <p class="why-text">When you read someone else's confession and think "this is literally me" — that moment of recognition is real relief. That's why this works.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-num">03</div>
+        <div class="why-title">No filters here</div>
+        <p class="why-text">LinkedIn is highlight reels. This is the raw truth. What you actually feel on a Sunday night before Monday. No judgment. Ever.</p>
+      </div>
+      <div class="why-card">
+        <div class="why-num">04</div>
+        <div class="why-title">Community over isolation</div>
+        <p class="why-text">Thousands of people in Mumbai, Bengaluru, Hyderabad, Pune — living the same life. Your confession connects you to all of them.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how-section" id="how">
+    <div class="section-label">The process</div>
+    <h2 class="section-title">How it works</h2>
+
+    <div class="steps-list">
+      <div class="step-item">
+        <div class="step-number">1</div>
+        <div class="step-body">
+          <div class="step-heading">Write what you feel</div>
+          <p class="step-desc">Use the form below or DM us on Instagram <a href="https://instagram.com/local.corporate.confessions" target="_blank">@local.corporate.confessions</a>. No name required. Just your truth, in your words.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-number">2</div>
+        <div class="step-body">
+          <div class="step-heading">We post it anonymously</div>
+          <p class="step-desc">Your confession gets posted on our Instagram page exactly as you wrote it. No edits, no judgement, no identity revealed. Ever.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-number">3</div>
+        <div class="step-body">
+          <div class="step-heading">Others relate, reply & heal</div>
+          <p class="step-desc">The comments section becomes a safe space. People share their versions of your story. You realise you were never alone in this — and neither were they.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUBMIT FORM -->
+  <section class="form-section" id="confess">
+    <div class="form-wrap">
+      <div class="section-label">Submit a confession</div>
+      <h2 class="section-title">Say it here.<br>Anonymously.</h2>
+      <p class="section-sub" style="margin-bottom:32px;">No name. No email. No trace. Just your words — posted for thousands of people who need to read them.</p>
+
+      <div class="anon-notice">
+        <span>🔒</span>
+        <span>100% Anonymous — We collect zero personal data</span>
+      </div>
+
+      <div style="border-radius:4px; overflow:hidden; border:1px solid #222;">
+        <iframe
+          src="https://docs.google.com/forms/d/e/1FAIpQLSfQqQX-IrvB7iQR7sSmtlCN1jJ7mnf3dhS1ncYfj8xh3qi3dw/viewform?embedded=true"
+          width="100%"
+          height="620"
+          frameborder="0"
+          marginheight="0"
+          marginwidth="0"
+          style="background:#fff; display:block;">
+          Loading confession form…
+        </iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONFESSIONS FEED -->
+  <section class="feed-section" id="confessions">
+    <div class="section-label">From our community</div>
+    <h2 class="section-title">Real confessions.<br>Real people.</h2>
+
+    <div class="feed-grid">
+      <div class="confession-card">
+        <div class="conf-tag"># Salary & Money</div>
+        <p class="conf-text">"I got a 'star performer' award last month. My salary still doesn't cover my Mumbai rent and groceries together. I smiled and took the trophy."</p>
+        <div class="conf-meta">
+          <div class="conf-city">Mumbai</div>
+          <div class="conf-redact">
+            <div class="redact-pill"></div>
+            <div class="redact-pill"></div>
+            <div class="redact-pill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="confession-card">
+        <div class="conf-tag"># Loneliness</div>
+        <p class="conf-text">"I moved to this city for a 'better future'. It's been 2 years. I eat alone, sleep alone, and pretend on video calls that I'm doing great."</p>
+        <div class="conf-meta">
+          <div class="conf-city">Bengaluru</div>
+          <div class="conf-redact">
+            <div class="redact-pill"></div>
+            <div class="redact-pill"></div>
+            <div class="redact-pill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="confession-card">
+        <div class="conf-tag"># Work Pressure</div>
+        <p class="conf-text">"I've been on mute in every team call this week. I contributed nothing. Nobody noticed. I don't know if that's a relief or the saddest thing I've ever typed."</p>
+        <div class="conf-meta">
+          <div class="conf-city">Pune</div>
+          <div class="conf-redact">
+            <div class="redact-pill"></div>
+            <div class="redact-pill"></div>
+            <div class="redact-pill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="confession-card">
+        <div class="conf-tag"># Missing Home</div>
+        <p class="conf-text">"Mom asked why I don't call every day anymore. The truth is — hearing her voice makes me want to quit everything and go back. So I call less."</p>
+        <div class="conf-meta">
+          <div class="conf-city">Hyderabad</div>
+          <div class="conf-redact">
+            <div class="redact-pill"></div>
+            <div class="redact-pill"></div>
+            <div class="redact-pill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="confession-card">
+        <div class="conf-tag"># Burnout</div>
+        <p class="conf-text">"I cried in the office washroom on a Tuesday afternoon. Then fixed my face, walked back, and said 'all good' in the standup. Corporate is wild."</p>
+        <div class="conf-meta">
+          <div class="conf-city">Mumbai</div>
+          <div class="conf-redact">
+            <div class="redact-pill"></div>
+            <div class="redact-pill"></div>
+            <div class="redact-pill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="confession-card">
+        <div class="conf-tag"># Life in General</div>
+        <p class="conf-text">"My parents think I have it all figured out. I have ₹800 left in my account until the 1st. I'm 26. I thought life would feel different by now."</p>
+        <div class="conf-meta">
+          <div class="conf-city">Delhi NCR</div>
+          <div class="conf-redact">
+            <div class="redact-pill"></div>
+            <div class="redact-pill"></div>
+            <div class="redact-pill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">LOCAL <span>CORP</span> CONFESSIONS</div>
+    <div class="footer-text">No names. No judgment. Just truth.</div>
+    <div class="footer-ig">
+      <a href="https://instagram.com/local.corporate.confessions" target="_blank">@local.corporate.confessions ↗</a>
+    </div>
+  </footer>
+
+  <script>
+    function updateCount(el) {
+      const count = el.value.length;
+      document.getElementById('char-num').textContent = count;
+      if (count > 500) {
+        el.value = el.value.substring(0, 500);
+        document.getElementById('char-num').textContent = 500;
+      }
+    }
+
+    function submitConfession() {
+      const text = document.getElementById('confession-text').value.trim();
+      const city = document.getElementById('city').value;
+      const topic = document.getElementById('topic').value;
+
+      if (!text || text.length < 20) {
+        alert('Please write at least a sentence. Your story matters.');
+        return;
+      }
+
+      // Build Google Forms pre-filled URL — replace with your actual Google Form link
+      const googleFormBase = 'https://docs.google.com/forms/d/e/YOUR_FORM_ID/formResponse';
+      // For now, simulate submission
+      const btn = document.querySelector('.submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'SUBMITTING...';
+
+      setTimeout(() => {
+        btn.textContent = 'CONFESSION SUBMITTED ✓';
+        document.getElementById('success-msg').classList.add('show');
+        document.getElementById('confession-text').value = '';
+        document.getElementById('char-num').textContent = '0';
+        document.getElementById('city').value = '';
+        document.getElementById('topic').value = '';
+      }, 1200);
+    }
+
+    // Smooth scroll for all anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const target = document.querySelector(a.getAttribute('href'));
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+  </script>
+
+</body>
+</html>
